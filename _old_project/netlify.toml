@@ -1,0 +1,4 @@
+[build]
+base = "test"
+command = "node write-config.js"
+publish = "."

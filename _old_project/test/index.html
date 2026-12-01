@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FraudShield | AI Transaction Risk Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- Auth View (Sign in / Sign up) -->
+    <section class="auth-view" id="authView">
+        <div class="auth-container">
+            <div class="auth-brand">
+                <div class="logo">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h1>FraudShield</h1>
+                    <p>AI-Powered Transaction Risk Analysis</p>
+                </div>
+            </div>
+
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <button type="button" class="auth-tab active" data-auth-mode="login">
+                        <i class="fa-solid fa-right-to-bracket"></i> Sign in
+                    </button>
+                    <button type="button" class="auth-tab" data-auth-mode="signup">
+                        <i class="fa-solid fa-user-plus"></i> Create account
+                    </button>
+                </div>
+
+                <form id="loginForm" class="auth-form">
+                    <h2>Welcome back</h2>
+                    <p>Sign in to monitor fraud and analyze transactions.</p>
+                    <label>
+                        <span>Email address</span>
+                        <div class="input-icon-wrap">
+                            <i class="fa-solid fa-envelope"></i>
+                            <input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@company.com">
+                        </div>
+                    </label>
+                    <label>
+                        <span>Password</span>
+                        <div class="input-icon-wrap">
+                            <i class="fa-solid fa-lock"></i>
+                            <input name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+                        </div>
+                    </label>
+                    <button class="primary-btn" type="submit">
+                        <i class="fa-solid fa-arrow-right"></i> Sign in
+                    </button>
+                </form>
+
+                <form id="signupForm" class="auth-form hidden">
+                    <h2>Create your account</h2>
+                    <p>Transaction records and history are private to your workspace.</p>
+                    <label>
+                        <span>Full name</span>
+                        <div class="input-icon-wrap">
+                            <i class="fa-solid fa-user"></i>
+                            <input name="name" type="text" autocomplete="name" maxlength="120" required placeholder="Jane Doe">
+                        </div>
+                    </label>
+                    <label>
+                        <span>Email address</span>
+                        <div class="input-icon-wrap">
+                            <i class="fa-solid fa-envelope"></i>
+                            <input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@domain.com">
+                        </div>
+                    </label>
+                    <label>
+                        <span>Password</span>
+                        <div class="input-icon-wrap">
+                            <i class="fa-solid fa-lock"></i>
+                            <input name="password" type="password" autocomplete="new-password" minlength="12" required placeholder="At least 12 characters">
+                        </div>
+                    </label>
+                    <label>
+                        <span>Confirm password</span>
+                        <div class="input-icon-wrap">
+                            <i class="fa-solid fa-lock"></i>
+                            <input name="confirm_password" type="password" autocomplete="new-password" minlength="12" required placeholder="Repeat password">
+                        </div>
+                    </label>
+                    <button class="primary-btn" type="submit">
+                        <i class="fa-solid fa-user-check"></i> Create account
+                    </button>
+                </form>
+
+                <p class="form-message" id="authMessage" role="alert"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Shell (Main Application) -->
+    <div class="app-shell" id="appShell" hidden>
+        <!-- Top Navbar -->
+        <header class="navbar">
+            <div class="nav-container">
+                <div class="left">
+                    <div class="logo">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div class="title">
+                        <h1>FraudShield</h1>
+                        <p>v2.4.1 · Random Forest classifier</p>
+                    </div>
+                </div>
+
+                <div class="right" id="navRight">
+                    <div class="model chip">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span>Model: RF Acc 97.3%</span>
+                    </div>
+
+                    <button class="status-pill status-checking" id="apiStatusBadge" type="button" title="Click to view API connection status">
+                        <span class="status-dot"></span>
+                        <span id="apiStatusText">Checking API...</span>
+                    </button>
+
+                    <div class="user-greeting-wrap" id="profileNav" role="button" tabindex="0" title="Manage Profile">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <span class="user-greeting" id="userGreeting">Analyst</span>
+                    </div>
+
+                    <button class="nav-action btn-logout" type="button" id="logoutButton" title="Sign out">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span class="hide-mobile">Sign out</span>
+                    </button>
+                </div>
+
+                <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Secondary Page Navigation -->
+        <nav class="page-nav" id="pageNav" aria-label="Main navigation">
+            <button type="button" class="page-nav-button active" data-page-target="dashboard">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </button>
+            <button type="button" class="page-nav-button" data-page-target="detect">
+                <i class="fa-solid fa-shield-virus"></i>
+                <span>Fraud detection</span>
+            </button>
+            <button type="button" class="page-nav-button" data-page-target="history">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Transaction history</span>
+            </button>
+            <button type="button" class="page-nav-button" data-page-target="profile">
+                <i class="fa-solid fa-user-gear"></i>
+                <span>Profile</span>
+            </button>
+            <button type="button" class="page-nav-button admin-nav" data-page-target="admin" hidden>
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Admin</span>
+            </button>
+        </nav>
+
+        <!-- Main Workspace Content -->
+        <main class="content">
+            <!-- 1. DASHBOARD PAGE -->
+            <section class="app-page active" data-page="dashboard">
+                <!-- Stat Cards -->
+                <div class="info">
+                    <div class="cards card-total">
+                        <div class="card-content">
+                            <div class="card-text">
+                                <p class="card-title">Total Transactions</p>
+                                <p class="card-value">0</p>
+                                <span class="card-badge">Evaluated total</span>
+                            </div>
+                            <div class="icon-box icon-blue">
+                                <i class="fa-regular fa-credit-card"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cards card-fraud">
+                        <div class="card-content">
+                            <div class="card-text">
+                                <p class="card-title">Fraud Detected</p>
+                                <p class="card-value1">0</p>
+                                <span class="card-badge badge-red">High risk blocked</span>
+                            </div>
+                            <div class="icon-box icon-red">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cards card-legit">
+                        <div class="card-content">
+                            <div class="card-text">
+                                <p class="card-title">Legitimate</p>
+                                <p class="card-value2">0</p>
+                                <span class="card-badge badge-green">Approved safe</span>
+                            </div>
+                            <div class="icon-box icon-green">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cards card-rate">
+                        <div class="card-content">
+                            <div class="card-text">
+                                <p class="card-title">Fraud Risk Rate</p>
+                                <p class="card-value-rate">0%</p>
+                                <span class="card-badge badge-purple">Model cutoff 50%</span>
+                            </div>
+                            <div class="icon-box icon-purple">
+                                <i class="fa-solid fa-chart-pie"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Charts -->
+                <div class="charts">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>
+                                <i class="fa-solid fa-chart-simple"></i>
+                                Monthly Transaction Volume
+                            </h3>
+                            <span class="chart-pill">Live Analytics</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="barchart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card small">
+                        <div class="chart-header">
+                            <h3>
+                                <i class="fa-solid fa-chart-pie"></i>
+                                Detection Ratio
+                            </h3>
+                            <span class="chart-pill">Safe vs Fraud</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="piechart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions Preview -->
+                <div class="history-section dashboard-recent">
+                    <div class="history-header">
+                        <div>
+                            <h2>Recent Activity</h2>
+                            <p class="section-desc">Latest transactions evaluated by the scoring system</p>
+                        </div>
+                        <button class="nav-action" type="button" data-page-target="history">
+                            <i class="fa-solid fa-arrow-right"></i> View full history
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>Date &amp; Time</th>
+                                    <th>Amount</th>
+                                    <th>Result</th>
+                                    <th>Fraud Probability</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardRecentBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. FRAUD DETECTION PAGE -->
+            <section class="app-page" data-page="detect">
+                <div class="input-section">
+                    <div class="form-header-area">
+                        <div>
+                            <h2>Transaction Risk Assessment</h2>
+                            <p class="section-desc">Fill in transaction signals or pick a quick test preset to run machine learning fraud prediction.</p>
+                        </div>
+                        <!-- Quick Presets -->
+                        <div class="presets-bar">
+                            <span class="preset-label"><i class="fa-solid fa-wand-magic-sparkles"></i> Test Presets:</span>
+                            <button type="button" class="preset-btn preset-legit" id="presetLegitBtn">
+                                <i class="fa-solid fa-circle-check"></i> Standard Normal (₹450)
+                            </button>
+                            <button type="button" class="preset-btn preset-fraud" id="presetFraudBtn">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Suspicious / High Risk (₹85,000)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="manual-entry-grid">
+                        <!-- Left Column: Numeric & Range Features -->
+                        <div class="column-left">
+                            <div class="form-group-custom">
+                                <label for="transactionAmount">Transaction Amount (₹)</label>
+                                <div class="number-input-container">
+                                    <span class="input-prefix">₹</span>
+                                    <input type="number" id="transactionAmount" value="500.00" step="10">
+                                    <div class="controls">
+                                        <span title="Decrease">-</span>
+                                        <span title="Increase">+</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <div class="label-with-value">
+                                    <label for="hourSlider">Transaction Hour of Day (0 - 23)</label>
+                                    <span class="slider-badge" id="hourValue">12</span>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" min="0" max="23" value="12" class="custom-slider" id="hourSlider">
+                                    <div class="slider-ticks">
+                                        <span>00:00 (Night)</span>
+                                        <span>12:00 (Noon)</span>
+                                        <span>23:00 (Late)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <label for="transactionFrequency">Transactions in Last 24 Hours</label>
+                                <div class="number-input-container">
+                                    <input type="number" id="transactionFrequency" value="2" min="0">
+                                    <div class="controls">
+                                        <span>-</span>
+                                        <span>+</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <label for="avgTransactionAmount">Avg 30-Day Transaction Amount (₹)</label>
+                                <div class="number-input-container">
+                                    <span class="input-prefix">₹</span>
+                                    <input type="number" id="avgTransactionAmount" value="1500.00" step="50">
+                                    <div class="controls">
+                                        <span>-</span>
+                                        <span>+</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <label for="amountDeviation">Amount Deviation from Normal (₹)</label>
+                                <div class="number-input-container">
+                                    <span class="input-prefix">₹</span>
+                                    <input type="number" id="amountDeviation" value="0.00" step="50">
+                                    <div class="controls">
+                                        <span>-</span>
+                                        <span>+</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <label for="distanceFromHome">Distance from Home (km)</label>
+                                <div class="number-input-container">
+                                    <input type="number" id="distanceFromHome" value="10.00" step="5" min="0">
+                                    <span class="input-suffix">km</span>
+                                    <div class="controls">
+                                        <span>-</span>
+                                        <span>+</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <label for="previousFraudCount">Previous Fraud Incidents on Account</label>
+                                <div class="number-input-container">
+                                    <input type="number" id="previousFraudCount" value="0" min="0">
+                                    <div class="controls">
+                                        <span>-</span>
+                                        <span>+</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <div class="label-with-value">
+                                    <label for="riskSlider">Merchant Risk Score (0 - 100)</label>
+                                    <span class="slider-badge" id="riskValue">25.00</span>
+                                </div>
+                                <div class="slider-container">
+                                    <input type="range" min="0" max="100" value="25" class="custom-slider risk-gradient" id="riskSlider">
+                                    <div class="slider-ticks">
+                                        <span>0 (Safe)</span>
+                                        <span>50 (Moderate)</span>
+                                        <span>100 (Critical)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Categoricals & Security Flags -->
+                        <div class="column-right">
+                            <div class="form-group-custom">
+                                <label for="merchantCategory">Merchant Category</label>
+                                <select class="custom-select" id="merchantCategory">
+                                    <option value="Travel">Travel</option>
+                                    <option value="Fashion">Fashion</option>
+                                    <option value="Utilities">Utilities</option>
+                                    <option value="E-commerce">E-commerce</option>
+                                    <option value="Entertainment">Entertainment</option>
+                                    <option value="Restaurant">Restaurant</option>
+                                    <option value="Fuel">Fuel</option>
+                                    <option value="Grocery">Grocery</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Healthcare">Healthcare</option>
+                                    <option value="nan">Other / Uncategorized</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <label for="merchantCity">Merchant City</label>
+                                <select class="custom-select" id="merchantCity">
+                                    <option value="Mumbai">Mumbai</option>
+                                    <option value="Lucknow">Lucknow</option>
+                                    <option value="Hyderabad">Hyderabad</option>
+                                    <option value="Jaipur">Jaipur</option>
+                                    <option value="Pune">Pune</option>
+                                    <option value="Bengaluru">Bengaluru</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Ahmedabad">Ahmedabad</option>
+                                    <option value="Kolkata">Kolkata</option>
+                                    <option value="Chennai">Chennai</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <label for="transactionChannel">Transaction Channel</label>
+                                <select class="custom-select" id="transactionChannel">
+                                    <option value="Online">Online Web</option>
+                                    <option value="POS">POS Terminal</option>
+                                    <option value="ATM">ATM Withdrawal</option>
+                                    <option value="Mobile App">Mobile App</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <label for="paymentMethod">Payment Method</label>
+                                <select class="custom-select" id="paymentMethod">
+                                    <option value="Credit Card">Credit Card</option>
+                                    <option value="Debit Card">Debit Card</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <label for="cardType">Card Network / Type</label>
+                                <select class="custom-select" id="cardType">
+                                    <option value="Visa">Visa</option>
+                                    <option value="RuPay">RuPay</option>
+                                    <option value="Mastercard">Mastercard</option>
+                                    <option value="Amex">American Express</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group-custom">
+                                <label for="deviceType">Originating Device</label>
+                                <select class="custom-select" id="deviceType">
+                                    <option value="macOS">macOS</option>
+                                    <option value="iPhone">iPhone / iOS</option>
+                                    <option value="Android">Android Mobile</option>
+                                    <option value="Windows">Windows PC</option>
+                                    <option value="POS Terminal">POS Terminal Device</option>
+                                </select>
+                            </div>
+
+                            <!-- Security Flags Box -->
+                            <div class="security-flags-box">
+                                <p class="flags-title"><i class="fa-solid fa-lock"></i> Verification &amp; Security Signals</p>
+                                <div class="checkbox-grid">
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" id="internationalTransaction">
+                                        <span class="checkmark"></span>
+                                        <span>International Transaction</span>
+                                    </label>
+
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" id="cardPresent" checked>
+                                        <span class="checkmark"></span>
+                                        <span>Card Physically Present</span>
+                                    </label>
+
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" id="otpVerified" checked>
+                                        <span class="checkmark"></span>
+                                        <span>OTP / 2FA Verified</span>
+                                    </label>
+
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" id="billingShippingMatch" checked>
+                                        <span class="checkmark"></span>
+                                        <span>Billing &amp; Shipping Match</span>
+                                    </label>
+
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" id="deviceTrusted" checked>
+                                        <span class="checkmark"></span>
+                                        <span>Device Known &amp; Trusted</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Predict Action Button -->
+                    <div class="predict-action-row">
+                        <button class="predict-btn" id="predictBtn" type="button">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>Run Fraud Analysis</span>
+                        </button>
+                    </div>
+
+                    <!-- Prediction Result Banner -->
+                    <div id="predictionResult" class="result-box hidden">
+                        <div class="result-main">
+                            <div class="result-icon-wrap">
+                                <i class="fa-solid fa-check-circle" id="resultIcon"></i>
+                            </div>
+                            <div class="result-content">
+                                <div class="result-header-row">
+                                    <h3 id="resultStatus">Transaction Legitimate</h3>
+                                    <span class="result-score-tag" id="fraudProbability">2.0% Risk</span>
+                                </div>
+                                <p id="resultMessage">Probability of fraud is within normal baseline parameters.</p>
+                                <!-- Visual Risk Meter -->
+                                <div class="risk-bar-container">
+                                    <div class="risk-bar-track">
+                                        <div class="risk-bar-fill" id="riskBarFill" style="width: 2%;"></div>
+                                    </div>
+                                    <div class="risk-bar-labels">
+                                        <span>0% Safe</span>
+                                        <span>50% Threshold</span>
+                                        <span>100% Critical</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="result-actions-row">
+                            <button type="button" class="nav-action" data-page-target="history">
+                                <i class="fa-solid fa-clock-rotate-left"></i> View in Transaction History
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. TRANSACTION HISTORY PAGE -->
+            <section class="app-page" data-page="history">
+                <div class="history-section">
+                    <div class="history-header">
+                        <div>
+                            <h2>Transaction History</h2>
+                            <p class="section-desc">Search, filter, and audit past evaluated transactions</p>
+                        </div>
+                        <button class="download-btn" id="downloadCSV" type="button">
+                            <i class="fa-solid fa-file-arrow-down"></i>
+                            <span>Export CSV</span>
+                        </button>
+                    </div>
+
+                    <div class="history-filters">
+                        <div class="filter-input-wrap search-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input id="historySearch" type="search" placeholder="Search ID, city, or merchant...">
+                        </div>
+                        <div class="filter-input-wrap">
+                            <label class="filter-label" for="historyFrom">From</label>
+                            <input id="historyFrom" type="date" aria-label="From date">
+                        </div>
+                        <div class="filter-input-wrap">
+                            <label class="filter-label" for="historyTo">To</label>
+                            <input id="historyTo" type="date" aria-label="To date">
+                        </div>
+                        <div class="filter-input-wrap select-wrap">
+                            <select id="historyPrediction" aria-label="Prediction filter">
+                                <option value="">All Results</option>
+                                <option value="1">Fraud Only</option>
+                                <option value="0">Legitimate Only</option>
+                            </select>
+                        </div>
+                        <button type="button" class="primary-btn filter-action-btn" id="filterHistory">
+                            <i class="fa-solid fa-filter"></i> Apply
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>Date &amp; Time</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Fraud Probability</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <button class="nav-action" type="button" id="historyPrev" disabled>
+                            <i class="fa-solid fa-chevron-left"></i> Previous
+                        </button>
+                        <span id="historyPageLabel">Page 1 of 1</span>
+                        <button class="nav-action" type="button" id="historyNext" disabled>
+                            Next <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. PROFILE PAGE -->
+            <section class="app-page" data-page="profile">
+                <div class="input-section profile-card-wrap">
+                    <div class="profile-header">
+                        <div class="profile-big-avatar" id="profileBigAvatar">A</div>
+                        <div>
+                            <h2>User Profile</h2>
+                            <p class="profile-email" id="profileEmail">analyst@fraudshield.io</p>
+                        </div>
+                    </div>
+
+                    <form id="profileForm" class="profile-form">
+                        <label>
+                            <span>Full name</span>
+                            <input name="name" id="profileName" maxlength="120" required placeholder="Full Name">
+                        </label>
+                        <div class="profile-actions">
+                            <button class="primary-btn" type="submit">
+                                <i class="fa-solid fa-floppy-disk"></i> Save changes
+                            </button>
+                        </div>
+                    </form>
+                    <p class="form-message" id="profileMessage" role="status"></p>
+                </div>
+            </section>
+
+            <!-- 5. ADMIN PAGE -->
+            <section class="app-page" data-page="admin">
+                <div class="admin-section">
+                    <div class="admin-header">
+                        <div>
+                            <h2>Platform Administration</h2>
+                            <p class="section-desc">System overview, user role management, and global audit logs</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-stats" id="adminStats"></div>
+
+                    <div class="admin-block">
+                        <h3><i class="fa-solid fa-users"></i> Platform Users</h3>
+                        <div class="admin-search-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input id="adminUserSearch" type="search" placeholder="Filter users by name or email...">
+                        </div>
+                        <div class="table-container">
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Status</th>
+                                        <th>Joined</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminUsersBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="admin-block">
+                        <div class="admin-block-header">
+                            <h3><i class="fa-solid fa-list-check"></i> System-Wide Transaction Audit</h3>
+                            <div class="admin-filter-pill">
+                                <label for="adminPrediction">Filter:</label>
+                                <select id="adminPrediction">
+                                    <option value="">All Results</option>
+                                    <option value="1">Fraud only</option>
+                                    <option value="0">Legitimate only</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Transaction ID</th>
+                                        <th>User Account</th>
+                                        <th>Amount</th>
+                                        <th>Result</th>
+                                        <th>Probability</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminTransactionsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Transaction Detail Dialog -->
+    <dialog id="transactionDialog">
+        <div class="dialog-content">
+            <div class="dialog-header">
+                <div>
+                    <h2><i class="fa-solid fa-receipt"></i> Transaction Details</h2>
+                    <p class="section-desc" id="dialogTxSubtitle">Audit breakdown</p>
+                </div>
+                <button type="button" class="dialog-close" id="closeTransactionDialog" aria-label="Close dialog">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="dialog-body" id="transactionStructuredDetails"></div>
+            <details class="dialog-raw-details">
+                <summary>View raw JSON feature payload</summary>
+                <pre id="transactionDetails"></pre>
+            </details>
+        </div>
+    </dialog>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="chart.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
